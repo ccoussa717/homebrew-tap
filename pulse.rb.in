@@ -31,7 +31,7 @@ class Pulse < Formula
   def install
     python = Formula["python@3.13"].opt_bin/"python3.13"
     inreplace "mac-launch", "#!/usr/bin/env python3", "#!#{python}"
-    libexec.install "pulse", "recorder", "mac-launch", "temperatures.py"
+    libexec.install "pulse", "recorder", "mac-launch", "temperatures.py", "VERSION"
     resource("psutil").stage do
       system python, "-m", "zipfile", "-e", Dir["*.whl"].fetch(0), libexec
     end
@@ -46,6 +46,7 @@ class Pulse < Formula
   end
 
   test do
+    assert_equal "Pulse v#{version}", shell_output("#{bin}/pulse --version").strip
     ENV["PULSE_DIR"] = (testpath/"state").to_s
     pid = spawn (bin/"pulse").to_s, "record"
     begin
