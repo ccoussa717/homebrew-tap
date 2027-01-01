@@ -35,21 +35,18 @@ jobs:
         os: [macos-15, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          persist-credentials: false
+      # Setup checks out this tap, replacing any existing workspace files.
+      - id: brew
+        uses: Homebrew/actions/setup-homebrew@7cd5f286fe2cc98357930c0e4d294b1e0239d472
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: formula
-          path: Formula
-      - uses: Homebrew/actions/setup-homebrew@7cd5f286fe2cc98357930c0e4d294b1e0239d472
+          path: ${{ steps.brew.outputs.repository-path }}/Formula
       - name: Install and exercise formula
         run: |
           set -euo pipefail
           export HOMEBREW_NO_AUTO_UPDATE=1
-          git add Formula/pulse.rb
-          git -c user.name=CI -c user.email=ci@localhost commit -m "Test candidate"
-          brew tap ccoussa717/tap "file://$PWD"
+          test -s "$(brew --repository ccoussa717/tap)/Formula/pulse.rb"
           brew trust --formula ccoussa717/tap/pulse
           brew install ccoussa717/tap/pulse
           brew test ccoussa717/tap/pulse
